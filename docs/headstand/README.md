@@ -4,7 +4,7 @@ This project adds six training tasks for an acrobatic headstand routine on Micro
 
 The duck folds forward from standing, kicks up to a headstand with its legs together, holds, and rolls back onto its feet. It then enters a second headstand with a split leg entrance, switches which leg leads while inverted, and continues over in the split to return to standing.
 
-The tasks, rewards, handover data, and tests are self-contained in this repository; training and testing them requires no companion checkout. The verified evaluation completed the routine in 87 of 96 simulated attempts. The optional [companion repository](https://github.com/zachgarner/microduck-headstand/tree/a5dad724d124fe50eee9f78942361bb794950ff2) holds videos, evaluation scripts, raw logs, and training jobs. All results so far are from simulation; the routine has not been tested on a physical robot.
+The tasks, rewards, and tests are included here. The verified evaluation completed the routine in 87 of 96 simulated attempts. [Videos, evaluation scripts, and training records](https://github.com/zachgarner/microduck-headstand) are in the companion repository. All results so far are from simulation; the routine has not been tested on a physical robot.
 
 ## How the routine works
 
@@ -66,7 +66,7 @@ The split switch moves the target pose gradually toward the opposite split over 
 
 The routine completed **87 of 96 attempts** across three random seeds, with 32 attempts per seed. Successful routines took a median of **12.3 seconds**. Each of the six trained policies also passed 32 of 32 attempts when evaluated separately at seed 0.
 
-These measurements were made on September 22, 2026, using the corrected evaluator. It disables automatic resets, checks leg shape during the headstand holds, and requires the duck to finish standing on both feet after completing every stage. The companion reports and raw logs in `results/verified/` include seeds, checkpoint hashes, software versions, and per-attempt results.
+These measurements were made on September 22, 2026, using the corrected evaluator. It disables automatic resets, checks leg shape during the headstand holds, and requires the duck to finish standing on both feet after completing every stage. The [evaluation reports and raw logs](https://github.com/zachgarner/microduck-headstand/tree/main/results/verified) include seeds, checkpoint hashes, software versions, and per-attempt results.
 
 | Evaluation | Checkpoint iteration | Success | Median time to goal | Sampled head force, median / maximum |
 | --- | ---: | ---: | --- | --- |
@@ -96,14 +96,13 @@ Hip separation is `abs(left_hip_pitch + right_hip_pitch)` under the model's join
 
 Head forces are the largest values sampled at the policy's 50 Hz control rate, including initial settling. Physics runs at 200 Hz, so shorter impacts can go unrecorded. The 12 N training threshold uses the same sampling but excludes the first 0.3 seconds. It does not bound every physical impact. The simulated duck weighs 7.2 N. A dash indicates a measurement that was not collected; the exit tasks' head sensors report contact only.
 
-All 512 historical handover states are retained because they are the training data used by the evaluated checkpoints. A separate CPU contact audit found head-and-both-feet contact in 511 of its 512 states, and head-and-one-foot contact in one. The current collector requires both feet. The audit checks saved poses rather than replaying the original Warp contact history.
+The historical handover set was kept unchanged for these evaluations. A separate CPU contact audit found head-and-both-feet contact in 511 of its 512 states, and head-and-one-foot contact in one. The current collector requires both feet. The audit checks saved poses rather than replaying the original Warp contact history.
 
 The kick-up and split-switch checkpoints continued training from earlier policies with `polish_at=0`, so their smoothness penalties were fully active from the start of those runs. Checkpoint numbers count iterations in the final run; the companion repository records the earlier training.
 
-The six evaluated checkpoints and normalized ONNX exports are public on Hugging Face under `ZachGarner`. Replaying these checkpoint evaluations is optional and uses the companion repository's setup instructions. Its downloader retrieves pinned revisions of the original checkpoints and Pollen's standing policy, checks their hashes, and requires no login. From that checkout's `microduck_rl/` directory, run:
+To repeat the evaluation, follow the companion repository's [setup instructions](https://github.com/zachgarner/microduck-headstand#run-the-evaluation), then run from its `microduck_rl/` directory:
 
 ```bash
-uv run ../tools/download_policies.py
 uv run ../tools/run_verification.py --routine-seeds 0 1 2 --individual --workers 2
 uv run ../tools/summarize_verification.py
 ```
@@ -112,7 +111,7 @@ uv run ../tools/summarize_verification.py
 
 Task variants are registered in `src/mjlab_microduck/tasks/__init__.py`. The headstand factory accepts `style="fold"`, `"split"`, or `"legs_together"`; adding `switch=True` to the split style enables the switch command. The back-roll factory accepts `style="legs_together"` or `"splitover"`.
 
-These are the current factory defaults. Historical runs used different settings in some cases: the split-switch training record lists a handover weight of `0.3`, compared with the current default of `0.5`. Configure new variants through the factory arguments; the former `HEADSTAND_*` environment variables no longer set these values. The optional companion training wrapper and examples in `anyscale/README.md` pass these arguments explicitly.
+These are the current factory defaults. Historical runs used different settings in some cases: the split-switch training record lists a handover weight of `0.3`, compared with the current default of `0.5`. Configure new variants through the factory arguments; the former `HEADSTAND_*` environment variables no longer set these values. The companion repository's [training wrapper and examples](https://github.com/zachgarner/microduck-headstand/blob/main/anyscale/README.md#training-with-the-current-code) pass these arguments explicitly.
 
 **`make_microduck_headstand_env_cfg`**
 
